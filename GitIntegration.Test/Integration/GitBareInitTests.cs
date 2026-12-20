@@ -85,7 +85,7 @@ public class GitBareInitTests
 
 		string directory = existingBare ? temporary.RootPath : Path.Combine(temporary.RootPath, ".git");
 		string config = Path.Combine(directory, "config");
-		byte[] beforeConfig = File.ReadAllBytes(config);
+		byte[] beforeConfig = await File.ReadAllBytesAsync(config, cancellationToken).ConfigureAwait(false);
 		string[] beforeEntries = [.. Directory.GetFileSystemEntries(directory).Order(StringComparer.Ordinal)];
 		IGitInitBuilder builder = client.Init(directory.As<AbsoluteDirectoryPath>());
 		if (requestBare)
@@ -99,7 +99,7 @@ public class GitBareInitTests
 		GitResult<GitInitResult> result = await builder.TryExecuteAsync(cancellationToken).ConfigureAwait(false);
 		Assert.IsFalse(result.Success);
 		Assert.AreEqual(-1, result.Error?.ExitCode);
-		CollectionAssert.AreEqual(beforeConfig, File.ReadAllBytes(config));
+		CollectionAssert.AreEqual(beforeConfig, await File.ReadAllBytesAsync(config, cancellationToken).ConfigureAwait(false));
 		CollectionAssert.AreEqual(beforeEntries, Directory.GetFileSystemEntries(directory).Order(StringComparer.Ordinal).ToArray());
 	}
 

@@ -144,7 +144,7 @@ public class GitInitBuilderTests
 		ScriptedGitProcessRunner runner = new ScriptedGitProcessRunner()
 			.Then(standardOutput: "true\n.\n")
 			.Then(standardOutput: "Reinitialized existing Git repository in /dev/new-repo/\n");
-		GitInitBuilder builder = new(runner, Target);
+		IGitInitBuilder builder = new GitInitBuilder(runner, Target).Bare();
 
 		GitInitResult result = await builder.ExecuteAsync(TestContext.CancellationTokenSource.Token).ConfigureAwait(false);
 
